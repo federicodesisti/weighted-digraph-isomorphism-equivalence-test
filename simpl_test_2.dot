@@ -1,0 +1,38 @@
+graph G
+{
+graph [center="true", size="10.00, 6.18", ratio="fill", ranksep="0.25", nodesep="0.40",
+       outputorder="edgesfirst", overlap="scale", layout="dot"];
+node  [shape="circle", width="0.50", height="0.50", fixedsize="true",
+       style="filled", color="black",
+       fontsize="13", fontname="Arial Narrow"];
+node  [color="black", fontcolor="black"]
+     0 [fontsize="21.66", fillcolor="#AACCCC"]
+     1 [fontsize="21.66", fillcolor="#AACCCC"]
+     2 [fontsize="21.66", fillcolor="#AACCCC"]
+     3 [fontsize="21.66", fontcolor="white", fillcolor="#331122"]
+     4 [fontsize="21.66", fontcolor="white", fillcolor="#2255DD"]
+     5 [fontsize="21.66", fillcolor="#FFEE99"]
+     6 [fontsize="21.66", fontcolor="white", fillcolor="#2255DD"]
+     7 [fontsize="21.66", fillcolor="#00AA66"]
+     8 [fontsize="21.66", fontcolor="white", fillcolor="#2255DD"]
+     9 [fontsize="21.66", fillcolor="#DDFF55"]
+    10 [fontsize="21.66", fontcolor="white", fillcolor="#2255DD"]
+    11 [fontsize="21.66", fontcolor="white", fillcolor="#331122"]
+    12 [fontsize="21.66", fontcolor="white", fillcolor="#2255DD"]
+edge  [penwidth="0.8", color="black", weight="10"];
+0 -- 3;
+0 -- 5;
+0 -- 10;
+1 -- 4;
+1 -- 7;
+1 -- 12;
+2 -- 6;
+2 -- 8;
+2 -- 9;
+2 -- 11;
+3 -- 4;
+5 -- 6;
+7 -- 8;
+9 -- 10;
+11 -- 12;
+}

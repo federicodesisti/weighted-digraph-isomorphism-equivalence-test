@@ -68,6 +68,35 @@ typedef struct linked_list {
 //     return g;
 // }
 
+void	generate_output_file(sparsegraph *g, char *filename, int *lab, int *ptn)
+{
+	FILE *outputfile = fopen(filename, "w");
+
+	fprintf(outputfile, "n=%d g\n", g->nv);
+	for (int i = 0; i < g->nv; i++)
+	{
+		fprintf(outputfile, "%d :", i);
+		for (int j = g->v[i]; j < g->v[i] + g->d[i]; j++)
+		{
+			fprintf(outputfile, " %d", g->e[j]);
+		}
+		fprintf(outputfile, ";\n");
+	}
+	fprintf(outputfile, "f = [");
+	for (int i = 0; i < g->nv; i++)
+	{
+		while(ptn[i] == 1)
+		{
+			fprintf(outputfile, " %d", lab[i]);
+			i++;
+		}
+		fprintf(outputfile, " %d", lab[i]);
+		if (i != g->nv - 1)
+			fprintf(outputfile, " |");
+	}
+	fprintf(outputfile, "]");
+}
+
 void copy_array_v(size_t *dest, size_t *src, int len) {
     for (int i = 0; i < len; i++) {
         dest[i] = src[i];
@@ -129,7 +158,6 @@ void    setup_ptn_lab(int *ptn, int *lab, int nv, int m, linked_list *weight_lis
         lab[i] = i;
         ptn[i] = 1;
     }
-	memset(lab + nv, -2000000002, (m - nv) * sizeof(int));
     ptn[nv - 1] = 0;
 	for (int i = nv; i < nv + (m - nv) / 2; i++)
 	{
@@ -270,6 +298,7 @@ void    set_edges(sparsegraph *g, sparsegraph *starting_graph, int *lab, int *pt
 	setup_weights_list(g, starting_graph, weight_list);
     printf("printing weight_list\n");
 	print_linked_list(weight_list);
+	memset(lab, -2000000002, g->nv *sizeof(int));
     setup_ptn_lab(ptn, lab, starting_graph->nv, g->nv, weight_list);
     memset(e, -1, g->elen * sizeof(int)); //debug
     setup_d(d, g, starting_graph);
@@ -289,8 +318,11 @@ void    set_edges(sparsegraph *g, sparsegraph *starting_graph, int *lab, int *pt
             int vicino = starting_graph->e[starting_graph->v[i] + j];
 
 			int weight_index = get_weight_index(weight_list, starting_graph->w[starting_graph->v[i] + j]);
-			while(lab[weight_index] != -16843010 && weight_index < g->nv)
+			printf("weight_index = %d\n", weight_index);
+			while(lab[weight_index] != -16843010 && lab[weight_index] != -2000000002 && weight_index < g->nv)
 				weight_index++;
+			printf("weight_index = %d\n", weight_index);
+			//printf("nv = %d\n", g->nv);
 			lab[weight_index] = current_new_node;
             e[v[i] + index++] = current_new_node++;
             v[si_v++] = si_edges;
@@ -600,8 +632,8 @@ main(int argc, char *argv[])
     {
         for (int j = 0; j < g.d[i]; j++)
         {
-            n1 += 2 * (g.w[g.v[i] + j] > 0);
-            m1 += 2 * (g.w[g.v[i] + j] > 0);
+            n1 += 2 * (g.w[g.v[i] + j] != -2000000002);
+            m1 += 2 * (g.w[g.v[i] + j] != -2000000002);
         }
     }
     //m1 += n1 - g.nv;
@@ -615,7 +647,12 @@ main(int argc, char *argv[])
 
 	int simple_lab[n1];
 	int simple_ptn[n1];
+	printf("n1 = %d\n", n1);
     set_edges(&simple_graph, &g, simple_lab, simple_ptn);
+	char	filename[100];
+	strcpy(filename, "simple_");
+	strcat(filename, argv[1]);
+	generate_output_file(&simple_graph, filename , simple_lab, simple_ptn);
 
 
     /*

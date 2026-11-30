@@ -1,0 +1,100 @@
+graph G
+{
+graph [center="true", size="10.00, 6.18", ratio="fill", ranksep="0.25", nodesep="0.40",
+       outputorder="edgesfirst", overlap="scale", layout="dot"];
+node  [shape="circle", width="0.50", height="0.50", fixedsize="true",
+       style="filled", color="black",
+       fontsize="13", fontname="Arial Narrow"];
+node  [color="black", fontcolor="black"]
+     0 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     1 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     2 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     3 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     4 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     5 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     6 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     7 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     8 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+     9 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+    10 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+    11 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+    12 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+    13 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+    14 [fontsize="21.66", fontcolor="white", fillcolor="#332266"]
+    15 [fontsize="21.66", fillcolor="#FF8800"]
+    16 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    17 [fontsize="21.66", fillcolor="#44DDDD"]
+    18 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    19 [fontsize="21.66", fontcolor="white", fillcolor="#226688"]
+    20 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    21 [fontsize="21.66", fillcolor="#FF8800"]
+    22 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    23 [fontsize="21.66", fillcolor="#44DDDD"]
+    24 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    25 [fontsize="21.66", fontcolor="white", fillcolor="#226688"]
+    26 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    27 [fontsize="21.66", fillcolor="#FF8800"]
+    28 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    29 [fontsize="21.66", fillcolor="#44DDDD"]
+    30 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    31 [fontsize="21.66", fontcolor="white", fillcolor="#226688"]
+    32 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    33 [fontsize="21.66", fillcolor="#FF8800"]
+    34 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    35 [fontsize="21.66", fillcolor="#44DDDD"]
+    36 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    37 [fontsize="21.66", fontcolor="white", fillcolor="#226688"]
+    38 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    39 [fontsize="21.66", fillcolor="#FF8800"]
+    40 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    41 [fontsize="21.66", fillcolor="#44DDDD"]
+    42 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+    43 [fontsize="21.66", fontcolor="white", fillcolor="#226688"]
+    44 [fontsize="21.66", fontcolor="white", fillcolor="#DD44BB"]
+edge  [penwidth="0.8", color="black", weight="10"];
+0 -- 15;
+0 -- 44;
+1 -- 16;
+1 -- 17;
+2 -- 18;
+2 -- 19;
+3 -- 20;
+3 -- 21;
+4 -- 22;
+4 -- 23;
+5 -- 24;
+5 -- 25;
+6 -- 26;
+6 -- 27;
+7 -- 28;
+7 -- 29;
+8 -- 30;
+8 -- 31;
+9 -- 32;
+9 -- 33;
+10 -- 34;
+10 -- 35;
+11 -- 36;
+11 -- 37;
+12 -- 38;
+12 -- 39;
+13 -- 40;
+13 -- 41;
+14 -- 42;
+14 -- 43;
+15 -- 16;
+17 -- 18;
+19 -- 20;
+21 -- 22;
+23 -- 24;
+25 -- 26;
+27 -- 28;
+29 -- 30;
+31 -- 32;
+33 -- 34;
+35 -- 36;
+37 -- 38;
+39 -- 40;
+41 -- 42;
+43 -- 44;
+}

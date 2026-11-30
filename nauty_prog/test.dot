@@ -1,0 +1,15 @@
+graph G
+{
+graph [center="true", size="10.00, 6.18", ratio="fill", ranksep="0.25", nodesep="0.40",
+       outputorder="edgesfirst", overlap="scale", layout="dot"];
+node  [shape="circle", width="0.50", height="0.50", fixedsize="true",
+       style="filled", color="black",
+       fontsize="13", fontname="Arial Narrow"];
+node  [color="black", fontcolor="black"]
+     0 [fontsize="21.66", fillcolor="#FFFF55"]
+     1 [fontsize="21.66", fillcolor="#FFFF55"]
+     2 [fontsize="21.66", fillcolor="#FFFF55"]
+edge  [penwidth="0.8", color="black", weight="10"];
+0 -- 1;
+0 -- 2;
+}
