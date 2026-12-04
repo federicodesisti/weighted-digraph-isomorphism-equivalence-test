@@ -310,19 +310,14 @@ void    set_edges(sparsegraph *g, sparsegraph *starting_graph, int *lab, int *pt
         d_count = 0;
         for (int j = 0; j < starting_graph->d[i]; j++)
         {
-            if (current_new_node == 5)
-                printf("test\n");
             if (starting_graph->w[starting_graph->v[i] + j] < 0) continue;
             d_count++;
 
             int vicino = starting_graph->e[starting_graph->v[i] + j];
 
 			int weight_index = get_weight_index(weight_list, starting_graph->w[starting_graph->v[i] + j]);
-			printf("weight_index = %d\n", weight_index);
 			while(lab[weight_index] != -16843010 && lab[weight_index] != -2000000002 && weight_index < g->nv)
 				weight_index++;
-			printf("weight_index = %d\n", weight_index);
-			//printf("nv = %d\n", g->nv);
 			lab[weight_index] = current_new_node;
             e[v[i] + index++] = current_new_node++;
             v[si_v++] = si_edges;
@@ -340,61 +335,6 @@ void    set_edges(sparsegraph *g, sparsegraph *starting_graph, int *lab, int *pt
 	print_array(ptn, g->nv);
     free_linked_list(&weight_list);
 
-}
-
-static void
-print_orbits(const char *name, const int *orbits, int n)
-{
-    boolean *printed = calloc((size_t)n, sizeof(*printed));
-
-    if (printed == NULL)
-        gt_abort(">E memory error\n");
-
-    printf("\nOrbite di %s:\n", name);
-    for (int i = 0; i < n; ++i)
-    {
-        if (printed[i])
-            continue;
-
-        printf("  {");
-        for (int j = 0; j < n; ++j)
-        {
-            if (orbits[j] == orbits[i])
-            {
-                if (printed[j])
-                    continue;
-                if (j != i)
-                    printf(", ");
-                printf("%d", j);
-                printed[j] = TRUE;
-            }
-        }
-        printf("}\n");
-    }
-
-    free(printed);
-}
-
-static void
-calculate_orbits(const char *name, sparsegraph *graph, int *lab, int *ptn,
-                 boolean digraph)
-{
-    int *orbits = malloc((size_t)graph->nv * sizeof(*orbits));
-    TracesOptions options = traces_opts;
-    TracesStats stats;
-
-    if (orbits == NULL)
-        gt_abort(">E memory error\n");
-
-    options.digraph = digraph;
-    options.getcanon = FALSE;
-    options.writeautoms = FALSE;
-    options.verbosity = 0;
-    Traces(graph, lab, ptn, orbits, &options, &stats, NULL);
-    print_orbits(name, orbits, graph->nv);
-    printf("  Numero di orbite: %d\n", stats.numorbits);
-
-    free(orbits);
 }
 
 void print_simple_graph_edges(const sparsegraph *graph)
@@ -649,9 +589,23 @@ main(int argc, char *argv[])
 	int simple_ptn[n1];
 	printf("n1 = %d\n", n1);
     set_edges(&simple_graph, &g, simple_lab, simple_ptn);
-	char	filename[100];
+	char	filename[300];
 	strcpy(filename, "simple_");
 	strcat(filename, argv[1]);
+
+    printf("filname = %s\n", filename);
+    int counter = 0;
+    for (int i = 0; i< n1; i++)
+    {
+        if (simple_lab[i] < 0)
+        {
+            printf("errore nell'indice i = %d su n = %d vertici\n", i, n1);
+            while (simple_lab[i++] < 0)
+                counter++;
+            printf("trovati %d colorazioni non valide\n");
+            exit(0);
+        }
+    }
 	generate_output_file(&simple_graph, filename , simple_lab, simple_ptn);
 
 
