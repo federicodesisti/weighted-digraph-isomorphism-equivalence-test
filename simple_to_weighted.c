@@ -65,7 +65,7 @@ void    clean_up(sparsegraph *weighted_graph)
     }
     new_w = (sg_weight *)malloc(sizeof(sg_weight) * elen);
     new_v = (size_t *)malloc(sizeof(size_t) * nv);
-    new_d = (int *)malloc(sizeof(size_t) * nv);
+    new_d = (int *)malloc(sizeof(int) * nv);
     new_e = (int *)malloc(sizeof(int) * elen);
 
     new_v[0] = 0;
@@ -168,9 +168,9 @@ void convert_to_weighted(sparsegraph *starting_graph, sparsegraph *weighted_grap
 void    start_search(sparsegraph* starting_graph, sparsegraph *weighted_graph)
 {
     int *discovered;
-    int starting_node;
-
+    int starting_node = -1;
     discovered = (int *)calloc(starting_graph->nv, sizeof(int));
+
     for (int i = 0; i < starting_graph->nv; i++)
     {
         if (starting_graph->d[i] != 2)
@@ -179,6 +179,21 @@ void    start_search(sparsegraph* starting_graph, sparsegraph *weighted_graph)
             break;
         }
     }
+
+    if (starting_node = -1){
+        weighted_graph->nv = 1;
+        weighted_graph->nde = 1;
+        weighted_graph->d[0] = 1;                         
+        weighted_graph->v[0] = 0;
+        weighted_graph->e[0] = 0;                        
+        weighted_graph->w[0] = starting_graph->nv - 1;
+        weighted_graph->vlen = 1;
+        weighted_graph->dlen = 1;
+        weighted_graph->elen = 1;
+        weighted_graph->wlen = 1;
+        return
+    }
+    
     printf("starting node = %d\n", starting_node);
     convert_to_weighted(starting_graph, weighted_graph, discovered, starting_node, starting_node, 1);
     clean_up(weighted_graph);
