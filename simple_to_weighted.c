@@ -54,6 +54,56 @@ void    clean_up(sparsegraph *weighted_graph)
     int *new_d;
     int nv = 0;
     int elen = 0;
+
+    for (int i = 0; i < fmax(weighted_graph->elen, weighted_graph->vlen); i++)
+    {
+        if (i < weighted_graph->vlen && weighted_graph->v[i] != -1)
+            nv++;
+        if (i < weighted_graph->elen && weighted_graph->e[i] != -1)
+            elen++;
+    }
+    new_w = (sg_weight *)malloc(sizeof(sg_weight) * elen);
+    new_v = (size_t *)malloc(sizeof(size_t) * nv);
+    new_d = (int *)malloc(sizeof(int) * nv);
+    new_e = (int *)malloc(sizeof(int) * elen);
+
+    for (int i = 0; i < fmax(elen, nv); i++)
+    {
+        if (i < nv)
+        {
+            new_v[i] = weighted_graph->v[i];
+            new_d[i] = weighted_graph->d[i];
+        }
+        if (i < elen)
+        {
+            new_e[i] = weighted_graph->e[i];
+            new_w[i] = weighted_graph->w[i];
+        }
+        
+    }
+    free(weighted_graph->v);
+    free(weighted_graph->e);
+    free(weighted_graph->w);
+    free(weighted_graph->d);
+    weighted_graph->v = new_v;
+    weighted_graph->e = new_e;
+    weighted_graph->w = new_w;
+    weighted_graph->d = new_d;
+    weighted_graph->elen = elen;
+    weighted_graph->nv = nv;
+    weighted_graph->wlen = elen;
+    weighted_graph->vlen = nv;
+    weighted_graph->dlen = nv;
+}
+/*
+void    clean_up(sparsegraph *weighted_graph)
+{
+    size_t *new_v;
+    sg_weight *new_w;
+    int *new_e;
+    int *new_d;
+    int nv = 0;
+    int elen = 0;
     int index = 0;
 
     for (int i = 0; i < weighted_graph->elen; i++)
@@ -92,10 +142,11 @@ void    clean_up(sparsegraph *weighted_graph)
     weighted_graph->wlen = elen;
     weighted_graph->vlen = nv;
     weighted_graph->dlen = nv;
-}
+}*/
 
 /*
     @return index of parent of new_node with the index of the weighted graph
+    seen_nodes non conta quelli di grado 2
 */
 int     get_parent_index(int *discovered, int lenght, int depth, int degree_2_nodes)
 {
@@ -110,6 +161,20 @@ int     get_parent_index(int *discovered, int lenght, int depth, int degree_2_no
     }
     return(seen_nodes - deeper_nodes - 1);
 }
+
+void    add_edge(sparsegraph *starting_graph, sparsegraph *weighted_graph, int current_node, size_t counter, size_t total_2_degree, int seen_nodes, int parent_node, int depth, int *discovered)
+{
+    int     new_node_index = seen_nodes - total_2_degree - 1;
+    int     index = -1;
+
+    weighted_graph->d[new_node_index] = starting_graph->d[current_node] - 1;
+    printf("\n\nnew degree = %d\n\n");
+    while(weighted_graph->e[weighted_graph->v[new_node_index] + ++index] != -1);
+    printf("\nwriting on %d index\n\n", weighted_graph->v[new_node_index] + index);
+    weighted_graph->e[weighted_graph->v[new_node_index] + index] = new_node_index;
+    weighted_graph->w[weighted_graph->v[new_node_index] + index] = counter;
+}
+
 
 void    add_node(sparsegraph *starting_graph, sparsegraph *weighted_graph, int current_node, size_t counter, size_t total_2_degree, int seen_nodes, int parent_node, int depth, int *discovered)
 {
@@ -139,7 +204,6 @@ void convert_to_weighted(sparsegraph *starting_graph, sparsegraph *weighted_grap
     static size_t total_2_degree;
 
     seen_nodes++;
-    discovered[current_node] = depth;
     printf("scoperto il nodo %d\n", current_node);
     if (starting_graph->d[current_node] == 2)
     {
@@ -149,8 +213,13 @@ void convert_to_weighted(sparsegraph *starting_graph, sparsegraph *weighted_grap
     }
     else
     {
-        printf("sto collegando %d a %d e viceversa\n", current_node, parent_node);
-        add_node(starting_graph, weighted_graph, current_node, counter, total_2_degree, seen_nodes, parent_node, depth, discovered);
+        if (!discovered[current_node])
+        {
+            discovered[current_node] = depth;
+            add_node(starting_graph, weighted_graph, current_node, counter, total_2_degree, seen_nodes, parent_node, depth, discovered);
+        }
+        else
+            add_edge(starting_graph, weighted_graph, current_node, counter, total_2_degree, seen_nodes, parent_node, depth, discovered);
         counter = 0;
         depth++;
     }
@@ -180,7 +249,7 @@ void    start_search(sparsegraph* starting_graph, sparsegraph *weighted_graph)
         }
     }
 
-    if (starting_node = -1){
+    if (starting_node == -1){
         weighted_graph->nv = 1;
         weighted_graph->nde = 1;
         weighted_graph->d[0] = 1;                         
@@ -191,7 +260,7 @@ void    start_search(sparsegraph* starting_graph, sparsegraph *weighted_graph)
         weighted_graph->dlen = 1;
         weighted_graph->elen = 1;
         weighted_graph->wlen = 1;
-        return
+        return;
     }
     
     printf("starting node = %d\n", starting_node);
