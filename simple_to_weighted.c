@@ -95,183 +95,92 @@ void    clean_up(sparsegraph *weighted_graph)
     weighted_graph->vlen = nv;
     weighted_graph->dlen = nv;
 }
-/*
-void    clean_up(sparsegraph *weighted_graph)
+void     set_mapped_node(int simple_graph_node, int *map)
 {
-    size_t *new_v;
-    sg_weight *new_w;
-    int *new_e;
-    int *new_d;
-    int nv = 0;
-    int elen = 0;
-    int index = 0;
+    static int counter;
 
-    for (int i = 0; i < weighted_graph->elen; i++)
-    {
-        if (i < weighted_graph->vlen && weighted_graph->v[i] != -1)
-            nv++;
-        if (weighted_graph->e[i] != -1)
-            elen++;
-    }
-    new_w = (sg_weight *)malloc(sizeof(sg_weight) * elen);
-    new_v = (size_t *)malloc(sizeof(size_t) * nv);
-    new_d = (int *)malloc(sizeof(int) * nv);
-    new_e = (int *)malloc(sizeof(int) * elen);
-
-    new_v[0] = 0;
-    for (int i = 0; i < weighted_graph->elen; i++)
-    {
-        if (i < weighted_graph->nv)
-        {
-            // new_v[i] = weighted_graph->v[i];
-            // new_d[i] = weighted_graph->d[i];
-        }
-        new_e[i] = weighted_graph->e[i];
-        new_w[i] = weighted_graph->w[i];
-    }
-    // free(weighted_graph->v);
-    free(weighted_graph->e);
-    free(weighted_graph->w);
-    // free(weighted_graph->d);
-    // weighted_graph->v = new_v;
-    weighted_graph->e = new_e;
-    weighted_graph->w = new_w;
-    // weighted_graph->d = new_d;
-    weighted_graph->elen = elen;
-    weighted_graph->nv = nv;
-    weighted_graph->wlen = elen;
-    weighted_graph->vlen = nv;
-    weighted_graph->dlen = nv;
-}*/
-
-int     get_mapped_node(int simple_graph_node, int *map, int seen_nodes, int total_2_degree)
-{
     if (!map[simple_graph_node])
-        map[simple_graph_node] = (seen_nodes - total_2_degree - 1) + 1;
-    return (map[simple_graph_node] - 1);
+        map[simple_graph_node] = counter++;
+    return ;
 }
 
 /*
-    @return index of parent of new_node with the index of the weighted graph
-    seen_nodes non conta quelli di grado 2
+    Aggiunge current_node, collegandolo a previous node, d potr1a essere modificato in futuro se ci sono cicli
 */
-int     get_parent_index(int *discovered, int lenght, int depth, int degree_2_nodes)
+void    new_node(sparsegraph *starting_graph, sparsegraph *weighted_graph, int current_node, int previous_node, int *map)
 {
-    size_t  deeper_nodes = 0;
-    int     seen_nodes = 0;
-
-    for (int i = 0; i < lenght; i++)
-    {
-        if (discovered[i] >= depth)
-            deeper_nodes++;
-        seen_nodes += (discovered[i] > 0);
-    }
-    return(seen_nodes - deeper_nodes - 1);
-}
-
-/*
-    works for 2 degree chains
-*/
-void    add_edge_two_degree(sparsegraph *starting_graph, sparsegraph *weighted_graph, int current_node, size_t counter, size_t total_2_degree, int seen_nodes, int parent_node, int depth, int *discovered, int neighbor)
-{
-    int     new_node_index = seen_nodes - total_2_degree - 1;
-    int     index = -1;
-
-    weighted_graph->d[new_node_index] = starting_graph->d[neighbor] - 1;
-    printf("\n\nnew degree = %d\n\n", weighted_graph->d[new_node_index]);
-    while(weighted_graph->e[weighted_graph->v[new_node_index] + ++index] != -1);
-    printf("\nwriting on %d index\n\n", weighted_graph->v[new_node_index] + index);
-    weighted_graph->e[weighted_graph->v[new_node_index] + index] = new_node_index;
-    weighted_graph->w[weighted_graph->v[new_node_index] + index] = counter;
-}
-
-int     check_graph(int *e, int elen)
-{
-
-}
-
-void    add_edge(sparsegraph *starting_graph, sparsegraph *weighted_graph, int current_node, size_t counter, size_t total_2_degree, int seen_nodes, int parent_node, int depth, int *discovered, int neighbor, int *map)
-{
-    int from = get_mapped_node(current_node, map, seen_nodes, total_2_degree);
-    int to = get_mapped_node(neighbor, map, seen_nodes, total_2_degree);
     int index = -1;
 
-    while(++index < weighted_graph->d[from] && weighted_graph->e[weighted_graph->v[from] + index] != -1);
-    if (index != weighted_graph->d[from])
+    weighted_graph->d[map[current_node]] = starting_graph->d[current_node];
+    if (map[current_node] > 0)
+        weighted_graph->v[map[current_node]] = weighted_graph->v[map[current_node] - 1] + weighted_graph->d[map[current_node]];
+    while(weighted_graph->e[weighted_graph->v[map[current_node]] + ++index] != -1);
+    if (index > weighted_graph->d[map[current_node]])
+        printf("è successo qualcosa di strano\n");
+    weighted_graph->e[weighted_graph->v[map[current_node]] + index] = map[previous_node];
+    while(weighted_graph->e[weighted_graph->v[map[previous_node]] + ++index] != -1);
+    if (index > weighted_graph->d[map[previous_node]])
+        printf("è successo qualcosa di strano\n");
+    weighted_graph->e[weighted_graph->v[map[previous_node]] + index] = map[current_node];
+}
+
+int     are_not_connected(sparsegraph *weighted_graph, int previous_node, int current_node, int *map)
+{
+    int output = 2;
+    for (int i = 0; i < weighted_graph->d[map[previous_node]]; i++)
     {
-    weighted_graph->e[weighted_graph->v[from] + index] = to;
-    weighted_graph->w[weighted_graph->v[from] + index] = counter;
+        if (weighted_graph->e[weighted_graph->v[map[previous_node]] + i] == map[current_node])
+            output--;
     }
-    index = -1;
-    while(++index < weighted_graph->d[to] && weighted_graph->e[weighted_graph->v[to] + index] != -1);
-    if (index != weighted_graph->d[to])
+    for (int i = 0; i < weighted_graph->d[map[current_node]]; i++)
     {
-        weighted_graph->e[weighted_graph->v[to] + index] = from;
-        weighted_graph->w[weighted_graph->v[to] + index] = counter;
+        if (weighted_graph->e[weighted_graph->v[map[current_node]] + i] == map[previous_node])
+            output--;
+    }
+    return output;
+}
+
+void    set_edges(sparsegraph *weighted_graph, int previous_node, int current_node, int *map)
+{
+    for (int i = 0; i < weighted_graph->d[map[previous_node]]; i++)
+    {
+        if (weighted_graph->e[weighted_graph->v[map[previous_node]] + i] == map[current_node])
+            break;
+        if (weighted_graph->e[weighted_graph->v[map[previous_node]] + i] == -1)
+        {
+            weighted_graph->e[weighted_graph->v[map[previous_node]] + i] = map[current_node];
+            // aggiungi peso e forse cambia grado
+            break;
+        }
+    }
+    for (int i = 0; i < weighted_graph->d[map[current_node]]; i++)
+    {
+        if (weighted_graph->e[weighted_graph->v[map[current_node]] + i] == map[previous_node])
+            break;
+        if (weighted_graph->e[weighted_graph->v[map[current_node]] + i] == -1)
+        {
+            weighted_graph->e[weighted_graph->v[map[current_node]] + i] = map[previous_node];
+            // aggiungi peso e fose cambia grado
+            break;
+        }
     }
 }
 
-void    add_node(sparsegraph *starting_graph, sparsegraph *weighted_graph, int current_node, size_t counter, size_t total_2_degree, int seen_nodes, int parent_node, int depth, int *discovered, int *map)
+void    convert_to_weighted(sparsegraph *starting_graph, sparsegraph *weighted_graph, int *discovered, int current_node, int previous_node, int *map)
 {
-    int     index = -1;
-    int     new_node_index = seen_nodes - total_2_degree - 1;
-    int     new_parent_index = get_parent_index(discovered, weighted_graph->nv, depth, total_2_degree);
-
-    get_mapped_node(new_node_index, map, seen_nodes, total_2_degree);
-    printf("new_node_index = %d, seen_nodes = %d, total_2_degree = %d\n", new_node_index, seen_nodes, total_2_degree);
-    printf("parent_node = %d\n", new_parent_index);
-    weighted_graph->d[new_node_index] = starting_graph->d[current_node];
-    if (new_node_index > 0) 
-        weighted_graph->v[new_node_index] = weighted_graph->v[new_node_index - 1] + weighted_graph->d[new_node_index - 1];
-    if (current_node == parent_node)
-        return ;
-    weighted_graph->e[weighted_graph->v[new_node_index]] = new_parent_index;
-    weighted_graph->w[weighted_graph->v[new_node_index]] = counter;
-    while(weighted_graph->e[weighted_graph->v[new_parent_index] + ++index] != -1);
-    printf("\nwriting on %d index\n\n", weighted_graph->v[new_parent_index] + index);
-    weighted_graph->e[weighted_graph->v[new_parent_index] + index] = new_node_index;
-    weighted_graph->w[weighted_graph->v[new_parent_index] + index] = counter;
-}
-
-void convert_to_weighted(sparsegraph *starting_graph, sparsegraph *weighted_graph, int *discovered, int current_node, int parent_node, int depth, int closest_parent, int *map)
-{
-    static size_t seen_nodes;
-    static size_t counter; //coutns 2 degree in curren  brench
-    static size_t total_2_degree;
-
-    seen_nodes++;
-    printf("scoperto il nodo %d\n", current_node);
-    if (starting_graph->d[current_node] == 2)
+    if (!discovered[current_node] && starting_graph->d[current_node] != 2)
     {
-        discovered[current_node] = -1;
-        total_2_degree++;
-        counter++;
+        set_mapped_node(current_node, map);
+        new_node(starting_graph, weighted_graph, current_node, previous_node, map);
     }
-    else
+    else if (are_not_connected(weighted_graph, previous_node, current_node, map))
     {
-        discovered[current_node] = depth;
-        add_node(starting_graph, weighted_graph, current_node, counter, total_2_degree, seen_nodes, parent_node, depth, discovered, map);
-        counter = 0;
-        depth++;
+        set_edges(weighted_graph, previous_node, current_node, map);
     }
-    for (int i = 0; i < starting_graph->d[current_node]; i++)
+    discovered[current_node] = 1;
+    for (int i = 0; i < starting_graph->e[starting_graph->v[current_node] + i]; i++)
     {
-        if (!discovered[starting_graph->e[starting_graph->v[current_node] + i]])
-        {
-            if (starting_graph->d[current_node] != 2)
-                parent_node = current_node;
-            closest_parent = current_node;
-            convert_to_weighted(starting_graph, weighted_graph, discovered, starting_graph->e[starting_graph->v[current_node] + i], parent_node, depth, closest_parent, map);
-        }
-        else if (counter && closest_parent != starting_graph->e[starting_graph->v[current_node] + i])
-        {
-            add_edge_two_degree(starting_graph, weighted_graph, current_node, counter, total_2_degree, seen_nodes, parent_node, depth, discovered, starting_graph->e[starting_graph->v[current_node] + i]);
-            counter = 0;
-        }
-        else if (closest_parent != starting_graph->e[starting_graph->v[current_node] + i])
-        {
-            add_edge(starting_graph, weighted_graph, current_node, counter, total_2_degree, seen_nodes, parent_node, depth, discovered, starting_graph->e[starting_graph->v[current_node] + i], map);
-        }
+        convert_to_weighted(starting_graph, weighted_graph, discovered, starting_graph->e[starting_graph->v[current_node] + i], current_node, map);
     }
 }
 
