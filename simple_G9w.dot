@@ -1,0 +1,139 @@
+graph G
+{
+graph [center="true", size="10.00, 6.18", ratio="fill", ranksep="0.25", nodesep="0.40",
+       outputorder="edgesfirst", overlap="scale", layout="dot"];
+node  [shape="circle", width="0.50", height="0.50", fixedsize="true",
+       style="filled", color="black",
+       fontsize="13", fontname="Arial Narrow"];
+node  [color="black", fontcolor="black"]
+     0 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     1 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     2 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     3 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     4 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     5 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     6 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     7 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     8 [fontsize="21.66", fontcolor="white", fillcolor="#665577"]
+     9 [fontsize="21.66", fillcolor="#999955"]
+    10 [fontsize="21.66", fillcolor="#00DDCC"]
+    11 [fontsize="21.66", fillcolor="#88CC44"]
+    12 [fontsize="21.66", fillcolor="#00DDCC"]
+    13 [fontsize="21.66", fillcolor="#999955"]
+    14 [fontsize="21.66", fillcolor="#00DDCC"]
+    15 [fontsize="21.66", fillcolor="#11AA44"]
+    16 [fontsize="21.66", fillcolor="#00DDCC"]
+    17 [fontsize="21.66", fontcolor="white", fillcolor="#BB00FF"]
+    18 [fontsize="21.66", fillcolor="#00DDCC"]
+    19 [fontsize="21.66", fillcolor="#11AA44"]
+    20 [fontsize="21.66", fillcolor="#00DDCC"]
+    21 [fontsize="21.66", fillcolor="#999955"]
+    22 [fontsize="21.66", fillcolor="#00DDCC"]
+    23 [fontsize="21.66", fontcolor="white", fillcolor="#BB00FF"]
+    24 [fontsize="21.66", fillcolor="#00DDCC"]
+    25 [fontsize="21.66", fillcolor="#999955"]
+    26 [fontsize="21.66", fillcolor="#00DDCC"]
+    27 [fontsize="21.66", fillcolor="#88CC44"]
+    28 [fontsize="21.66", fillcolor="#00DDCC"]
+    29 [fontsize="21.66", fillcolor="#88CC44"]
+    30 [fontsize="21.66", fillcolor="#00DDCC"]
+    31 [fontsize="21.66", fillcolor="#999955"]
+    32 [fontsize="21.66", fillcolor="#00DDCC"]
+    33 [fontsize="21.66", fillcolor="#999955"]
+    34 [fontsize="21.66", fillcolor="#00DDCC"]
+    35 [fontsize="21.66", fillcolor="#11AA44"]
+    36 [fontsize="21.66", fillcolor="#00DDCC"]
+    37 [fontsize="21.66", fontcolor="white", fillcolor="#BB00FF"]
+    38 [fontsize="21.66", fillcolor="#00DDCC"]
+    39 [fontsize="21.66", fillcolor="#11AA44"]
+    40 [fontsize="21.66", fillcolor="#00DDCC"]
+    41 [fontsize="21.66", fillcolor="#999955"]
+    42 [fontsize="21.66", fillcolor="#00DDCC"]
+    43 [fontsize="21.66", fontcolor="white", fillcolor="#BB00FF"]
+    44 [fontsize="21.66", fillcolor="#00DDCC"]
+    45 [fontsize="21.66", fillcolor="#88CC44"]
+    46 [fontsize="21.66", fillcolor="#00DDCC"]
+    47 [fontsize="21.66", fillcolor="#999955"]
+    48 [fontsize="21.66", fillcolor="#00DDCC"]
+    49 [fontsize="21.66", fillcolor="#999955"]
+    50 [fontsize="21.66", fillcolor="#00DDCC"]
+    51 [fontsize="21.66", fillcolor="#77CCEE"]
+    52 [fontsize="21.66", fillcolor="#00DDCC"]
+    53 [fontsize="21.66", fillcolor="#999955"]
+    54 [fontsize="21.66", fillcolor="#00DDCC"]
+    55 [fontsize="21.66", fillcolor="#77CCEE"]
+    56 [fontsize="21.66", fillcolor="#00DDCC"]
+edge  [penwidth="0.8", color="black", weight="10"];
+0 -- 9;
+0 -- 11;
+0 -- 14;
+0 -- 46;
+1 -- 10;
+1 -- 13;
+1 -- 15;
+1 -- 17;
+1 -- 20;
+1 -- 50;
+2 -- 16;
+2 -- 19;
+2 -- 21;
+2 -- 23;
+2 -- 26;
+2 -- 52;
+3 -- 22;
+3 -- 25;
+3 -- 27;
+3 -- 30;
+4 -- 28;
+4 -- 29;
+4 -- 31;
+4 -- 34;
+5 -- 32;
+5 -- 33;
+5 -- 35;
+5 -- 37;
+5 -- 40;
+5 -- 54;
+6 -- 36;
+6 -- 39;
+6 -- 41;
+6 -- 43;
+6 -- 48;
+6 -- 56;
+7 -- 12;
+7 -- 42;
+7 -- 45;
+7 -- 47;
+8 -- 18;
+8 -- 24;
+8 -- 38;
+8 -- 44;
+8 -- 49;
+8 -- 51;
+8 -- 53;
+8 -- 55;
+9 -- 10;
+11 -- 12;
+13 -- 14;
+15 -- 16;
+17 -- 18;
+19 -- 20;
+21 -- 22;
+23 -- 24;
+25 -- 26;
+27 -- 28;
+29 -- 30;
+31 -- 32;
+33 -- 34;
+35 -- 36;
+37 -- 38;
+39 -- 40;
+41 -- 42;
+43 -- 44;
+45 -- 46;
+47 -- 48;
+49 -- 50;
+51 -- 52;
+53 -- 54;
+55 -- 56;
+}
