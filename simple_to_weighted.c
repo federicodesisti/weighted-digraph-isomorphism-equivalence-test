@@ -91,107 +91,177 @@ void    clean_up(sparsegraph *weighted_graph)
     weighted_graph->d = new_d;
     weighted_graph->elen = elen;
     weighted_graph->nv = nv;
+    weighted_graph->nde = elen;
     weighted_graph->wlen = elen;
     weighted_graph->vlen = nv;
     weighted_graph->dlen = nv;
 }
+
+/*
+    map inizializzato a -1, assegna al nodo solo se il nodo non è ancora stato mappato
+*/
 void     set_mapped_node(int simple_graph_node, int *map)
 {
     static int counter;
 
-    if (!map[simple_graph_node])
+    if (map[simple_graph_node] == -1)
         map[simple_graph_node] = counter++;
-    return ;
+}
+
+// /*
+//     Aggiunge current_node, collegandolo a previous node, d potr1a essere modificato in futuro se ci sono cicli
+// */
+// void    new_node(sparsegraph *starting_graph, sparsegraph *weighted_graph, int current_node, int previous_node, int *map)
+// {
+//     int index = -1;
+
+//     weighted_graph->d[map[current_node]] = starting_graph->d[current_node];
+//     if (map[current_node] > 0)
+//         weighted_graph->v[map[current_node]] = weighted_graph->v[map[current_node] - 1] + weighted_graph->d[map[current_node]];
+//     while(weighted_graph->e[weighted_graph->v[map[current_node]] + ++index] != -1);
+//     if (index > weighted_graph->d[map[current_node]])
+//         printf("è successo qualcosa di strano\n");
+//     weighted_graph->e[weighted_graph->v[map[current_node]] + index] = map[previous_node];
+    
+//     index = -1;
+//     while(weighted_graph->e[weighted_graph->v[map[previous_node]] + ++index] != -1);
+//     if (index > weighted_graph->d[map[previous_node]])
+//         printf("è successo qualcosa di strano\n");
+//     weighted_graph->e[weighted_graph->v[map[previous_node]] + index] = map[current_node];
+// }
+
+
+// int     are_not_connected(sparsegraph *weighted_graph, int previous_node, int current_node, int *map)
+// {
+//     int output = 2;
+//     for (int i = 0; i < weighted_graph->d[map[previous_node]]; i++)
+//     {
+//         if (weighted_graph->e[weighted_graph->v[map[previous_node]] + i] == map[current_node])
+//             output--;
+//     }
+//     for (int i = 0; i < weighted_graph->d[map[current_node]]; i++)
+//     {
+//         if (weighted_graph->e[weighted_graph->v[map[current_node]] + i] == map[previous_node])
+//             output--;
+//     }
+//     return output;
+// }
+
+/*
+    Collega i due nodi
+*/
+void    set_edge(sparsegraph *weighted_graph, int from, int to, int weight)
+{
+
+    for (int i = 0; i < weighted_graph->d[from]; i++)
+    {
+        if (weighted_graph->e[weighted_graph->v[from] + i] == -1)
+        {
+            weighted_graph->e[weighted_graph->v[from] + i] = to;
+            weighted_graph->w[weighted_graph->v[from] + i] = weight;
+            return ;
+        }
+    }
+    printf("è successo qualcosa di strano\n");
 }
 
 /*
-    Aggiunge current_node, collegandolo a previous node, d potr1a essere modificato in futuro se ci sono cicli
+    Occupa di assegnazione posti su v e set d
+    Ottengo v: v[current]= v[precedente]+d[precedente] 
 */
-void    new_node(sparsegraph *starting_graph, sparsegraph *weighted_graph, int current_node, int previous_node, int *map)
+void set_d_v(sparsegraph *weighted_graph, int current_node, int degree, int *map)
 {
-    int index = -1;
-
-    weighted_graph->d[map[current_node]] = starting_graph->d[current_node];
-    if (map[current_node] > 0)
-        weighted_graph->v[map[current_node]] = weighted_graph->v[map[current_node] - 1] + weighted_graph->d[map[current_node]];
-    while(weighted_graph->e[weighted_graph->v[map[current_node]] + ++index] != -1);
-    if (index > weighted_graph->d[map[current_node]])
-        printf("è successo qualcosa di strano\n");
-    weighted_graph->e[weighted_graph->v[map[current_node]] + index] = map[previous_node];
-    while(weighted_graph->e[weighted_graph->v[map[previous_node]] + ++index] != -1);
-    if (index > weighted_graph->d[map[previous_node]])
-        printf("è successo qualcosa di strano\n");
-    weighted_graph->e[weighted_graph->v[map[previous_node]] + index] = map[current_node];
+    weighted_graph->d[map[current_node]] = degree;
+    // nodo= 0,v inizia sempre a 0
+    if (map[current_node] == 0)
+        weighted_graph->v[map[current_node]]=0;
+    else
+    // nodo!=0 
+        weighted_graph->v[map[current_node]] = weighted_graph->v[map[current_node]-1] + weighted_graph->d[map[current_node]-1];
 }
 
-int     are_not_connected(sparsegraph *weighted_graph, int previous_node, int current_node, int *map)
+//from_node := il nodo padre con grado diverso da 2
+//previous_node := il nodo precedente
+void    convert_to_weighted(sparsegraph *starting_graph, sparsegraph *weighted_graph, int *discovered, int current_node, int previous_node, int from_node, int weight, int *map)
 {
-    int output = 2;
-    for (int i = 0; i < weighted_graph->d[map[previous_node]]; i++)
+    // starting_node
+    if (previous_node == -1)
     {
-        if (weighted_graph->e[weighted_graph->v[map[previous_node]] + i] == map[current_node])
-            output--;
-    }
-    for (int i = 0; i < weighted_graph->d[map[current_node]]; i++)
-    {
-        if (weighted_graph->e[weighted_graph->v[map[current_node]] + i] == map[previous_node])
-            output--;
-    }
-    return output;
-}
+        set_mapped_node(current_node,map);
+        set_d_v(weighted_graph,current_node,starting_graph->d[current_node],map);
+        discovered[current_node]=1;
 
-void    set_edges(sparsegraph *weighted_graph, int previous_node, int current_node, int *map)
-{
-    for (int i = 0; i < weighted_graph->d[map[previous_node]]; i++)
+        //i nodi vicini
+        for(int i = 0; i < starting_graph->d[current_node]; i++)
+            convert_to_weighted(starting_graph,weighted_graph,discovered,starting_graph->e[starting_graph->v[current_node] + i],current_node,current_node,weight,map);
+        return;
+    }
+
+    // nodo grado 2
+    if ( starting_graph->d[current_node] ==2 )
     {
-        if (weighted_graph->e[weighted_graph->v[map[previous_node]] + i] == map[current_node])
-            break;
-        if (weighted_graph->e[weighted_graph->v[map[previous_node]] + i] == -1)
+        // forma un cerchio
+        if (discovered[current_node] && previous_node != from_node && (starting_graph->e[starting_graph->v[current_node]] == from_node || starting_graph->e[starting_graph->v[current_node] + 1] == from_node))
         {
-            weighted_graph->e[weighted_graph->v[map[previous_node]] + i] = map[current_node];
-            // aggiungi peso e forse cambia grado
-            break;
+        weighted_graph->d[map[from_node]]--;
+
+        // sposto di un posto in avanti
+        for (int i = weighted_graph->v[map[from_node]] + weighted_graph->d[map[from_node]]; i < weighted_graph->elen - 1; i++)
+        {
+            weighted_graph->e[i] = weighted_graph->e[i + 1];
+            weighted_graph->w[i] = weighted_graph->w[i + 1];
+        }
+        
+        // indice decrementato di 1
+        for (int i = map[from_node] + 1; i < weighted_graph->vlen && weighted_graph->v[i] != -1; i++)
+            weighted_graph->v[i]--;
+        return;
+        }
+
+        discovered[current_node] =1;
+        if(starting_graph->e[starting_graph->v[current_node]] == previous_node)
+        {
+            convert_to_weighted(starting_graph,weighted_graph,discovered,starting_graph->e[starting_graph->v[current_node] + 1],current_node,from_node,weight +1 ,map);
+        }
+        else
+        {
+            convert_to_weighted(starting_graph,weighted_graph,discovered,starting_graph->e[starting_graph->v[current_node]],current_node,from_node,weight +1 ,map);
+        }
+        return;
+    }
+
+    // nuovo nodo
+    if (!discovered[current_node])
+    {
+        discovered[current_node]=1;
+        set_mapped_node(current_node,map);
+        set_d_v(weighted_graph,current_node,starting_graph->d[current_node],map);
+        set_edge(weighted_graph,map[from_node],map[current_node],weight);
+
+        //i vicini del nodo
+        for( int i =0; i< starting_graph->d[current_node]; i++)
+        {
+            convert_to_weighted(starting_graph,weighted_graph,discovered,starting_graph->e[starting_graph->v[current_node] + i], current_node, current_node,0,map);
         }
     }
-    for (int i = 0; i < weighted_graph->d[map[current_node]]; i++)
-    {
-        if (weighted_graph->e[weighted_graph->v[map[current_node]] + i] == map[previous_node])
-            break;
-        if (weighted_graph->e[weighted_graph->v[map[current_node]] + i] == -1)
-        {
-            weighted_graph->e[weighted_graph->v[map[current_node]] + i] = map[previous_node];
-            // aggiungi peso e fose cambia grado
-            break;
-        }
-    }
+    // nodo visitato aggiungo solo arco
+    else
+        set_edge(weighted_graph,map[from_node],map[current_node],weight);
 }
 
-void    convert_to_weighted(sparsegraph *starting_graph, sparsegraph *weighted_graph, int *discovered, int current_node, int previous_node, int *map)
-{
-    if (!discovered[current_node] && starting_graph->d[current_node] != 2)
-    {
-        set_mapped_node(current_node, map);
-        new_node(starting_graph, weighted_graph, current_node, previous_node, map);
-    }
-    else if (are_not_connected(weighted_graph, previous_node, current_node, map))
-    {
-        set_edges(weighted_graph, previous_node, current_node, map);
-    }
-    discovered[current_node] = 1;
-    for (int i = 0; i < starting_graph->e[starting_graph->v[current_node] + i]; i++)
-    {
-        convert_to_weighted(starting_graph, weighted_graph, discovered, starting_graph->e[starting_graph->v[current_node] + i], current_node, map);
-    }
-}
 
 void    start_search(sparsegraph* starting_graph, sparsegraph *weighted_graph)
 {
     int *discovered;
     int starting_node = -1;
     int *map;
+
     discovered = (int *)calloc(starting_graph->nv, sizeof(int));
     map = (int *)calloc(starting_graph->nv, sizeof(int));
+    for (int i = 0; i < starting_graph->nv; i++ )
+        map[i]=-1;
 
+    // cerca starting_node con grao diverso da 2
     for (int i = 0; i < starting_graph->nv; i++)
     {
         if (starting_graph->d[i] != 2)
@@ -201,6 +271,7 @@ void    start_search(sparsegraph* starting_graph, sparsegraph *weighted_graph)
         }
     }
 
+    // Non trova gradi diversi da 2, grafo=cerchio
     if (starting_node == -1){
         weighted_graph->nv = 1;
         weighted_graph->nde = 1;
@@ -216,8 +287,15 @@ void    start_search(sparsegraph* starting_graph, sparsegraph *weighted_graph)
     }
 
     printf("starting node = %d\n", starting_node);
-    convert_to_weighted(starting_graph, weighted_graph, discovered, starting_node, starting_node, 1, starting_node, map);
+    convert_to_weighted(starting_graph,weighted_graph,discovered,starting_node,-1,-1,0,map);
+
+    printf("\nmap =[");
+    for (int i = 0; i < starting_graph->nv; i++)
+        printf("%d =%d; ", i, map[i]);
+    printf("]\n");
+
     clean_up(weighted_graph);
+    
 }
 
 
@@ -423,3 +501,6 @@ int main(int argc, char *argv[])
     printf("]\n");
 }
 
+/*
+    accetta grafi semplice connessi    
+*/
